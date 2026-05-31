@@ -29,16 +29,18 @@ from core.translator import LANGUAGES
 from core.downloader import detect_platform
 
 
-# ── Paleta de colores (dark theme minimalista) ────────────────────────────────
-BG          = "#1e1e1e"
-BG_SECONDARY = "#2d2d2d"
-FG          = "#e0e0e0"
-FG_DIM      = "#888888"
-ACCENT      = "#4fc3f7"   # Azul claro
-SUCCESS     = "#81c784"   # Verde
-ERROR_COLOR = "#e57373"   # Rojo
-FONT_MONO   = ("Consolas", "Courier New", "monospace")
-FONT_UI     = ("Segoe UI", "Helvetica Neue", "Arial")
+# ── Paleta de colores (monocromo, minimal) ────────────────────────────────
+# Usamos solo tonos de gris para mantener un aspecto monocromático
+BG           = "#0f0f0f"
+BG_SECONDARY = "#1a1a1a"
+FG           = "#efefef"
+FG_DIM       = "#9a9a9a"
+ACCENT       = "#bdbdbd"  # Gris claro (para énfasis sutil)
+ACCENT_HOVER = "#dcdcdc"  # Hover sutil
+SUCCESS      = "#bdbdbd"
+ERROR_COLOR  = "#bdbdbd"
+FONT_MONO    = ("DejaVu Sans Mono", "Courier New", "monospace")
+FONT_UI      = ("Inter", "Segoe UI", "Arial")
 
 
 class VideoTransApp(tk.Tk):
@@ -103,22 +105,27 @@ class VideoTransApp(tk.Tk):
             arrowcolor=ACCENT,
         )
         style.map("TCombobox", fieldbackground=[("readonly", BG_SECONDARY)])
+        # Botones planos y monocromáticos
         style.configure("Accent.TButton",
-            background=ACCENT,
-            foreground=BG,
-            font=(FONT_UI[0], 11, "bold"),
-            padding=(12, 8),
-        )
-        style.map("Accent.TButton",
-            background=[("active", "#0288d1"), ("disabled", "#444")],
-            foreground=[("disabled", "#777")],
-        )
-        style.configure("Cancel.TButton",
-            background="#555",
+            background=BG_SECONDARY,
             foreground=FG,
+            relief="flat",
+            borderwidth=0,
+            font=(FONT_UI[0], 10),
             padding=(8, 6),
         )
-        style.map("Cancel.TButton", background=[("active", "#666")])
+        style.map("Accent.TButton",
+            background=[("active", ACCENT_HOVER), ("disabled", "#111")],
+            foreground=[("disabled", FG_DIM)],
+        )
+        style.configure("Cancel.TButton",
+            background=BG_SECONDARY,
+            foreground=FG,
+            relief="flat",
+            borderwidth=0,
+            padding=(8, 6),
+        )
+        style.map("Cancel.TButton", background=[("active", BG_SECONDARY)])
         style.configure("TProgressbar",
             troughcolor=BG_SECONDARY,
             background=ACCENT,
@@ -133,9 +140,7 @@ class VideoTransApp(tk.Tk):
         header.pack(fill="x", padx=16, pady=(16, 8))
 
         tk.Label(header, text="VoxTranslate", font=(FONT_UI[0], 18, "bold"),
-                 bg=BG, fg=ACCENT).pack(side="left")
-        tk.Label(header, text="  Traductor automático de video",
-                 font=(FONT_UI[0], 11), bg=BG, fg=FG_DIM).pack(side="left", pady=2)
+             bg=BG, fg=FG).pack(side="left")
 
         ttk.Separator(self, orient="horizontal").pack(fill="x", padx=16, pady=4)
 
@@ -195,24 +200,24 @@ class VideoTransApp(tk.Tk):
         opts_frame.pack(fill="x", padx=16, pady=(0, 4))
 
         self._srt_var = tk.BooleanVar(value=True)
-        ttk.Checkbutton(opts_frame, text="Generar subtítulos (.srt)",
-                        variable=self._srt_var).pack(side="left")
+        ttk.Checkbutton(opts_frame, text="Generar subtítulos",
+                variable=self._srt_var).pack(side="left")
 
         # Selector de carpeta de salida
         output_col = tk.Frame(opts_frame, bg=BG)
         output_col.pack(side="right")
         ttk.Label(output_col, text="Guardar en:", style="Dim.TLabel").pack(side="left")
         self._output_dir_var = tk.StringVar(value=str(os.path.expanduser("~/Downloads")))
-        ttk.Button(output_col, text="📁 Cambiar",
-                   command=self._pick_output_dir).pack(side="left", padx=(4, 0))
+        ttk.Button(output_col, text="▩ Cambiar",
+               command=self._pick_output_dir).pack(side="left", padx=(4, 0))
 
         # ── Botones principales ────────────────────────────────────────────
         btn_frame = tk.Frame(self, bg=BG)
         btn_frame.pack(fill="x", padx=16, pady=8)
 
-        self._translate_btn = ttk.Button(btn_frame, text="▶  Traducir",
-                                          style="Accent.TButton",
-                                          command=self._start_pipeline)
+        self._translate_btn = ttk.Button(btn_frame, text="▸ Traducir",
+                          style="Accent.TButton",
+                          command=self._start_pipeline)
         self._translate_btn.pack(side="left")
 
         self._cancel_btn = ttk.Button(btn_frame, text="✕ Cancelar",
@@ -221,7 +226,7 @@ class VideoTransApp(tk.Tk):
                                        state="disabled")
         self._cancel_btn.pack(side="left", padx=(8, 0))
 
-        self._open_btn = ttk.Button(btn_frame, text="📄 Abrir resultado",
+        self._open_btn = ttk.Button(btn_frame, text="⤓ Abrir resultado",
                                      command=self._open_result,
                                      state="disabled")
         self._open_btn.pack(side="right")
@@ -261,9 +266,10 @@ class VideoTransApp(tk.Tk):
         self._log_text.pack(fill="both", expand=True, padx=4, pady=4)
 
         # Tags de color para el log
-        self._log_text.tag_config("error", foreground=ERROR_COLOR)
-        self._log_text.tag_config("success", foreground=SUCCESS)
-        self._log_text.tag_config("accent", foreground=ACCENT)
+        # Log tags remain monochrome; emphasis via bold and dim
+        self._log_text.tag_config("error", foreground=FG, font=(FONT_MONO[0], 9, "bold"))
+        self._log_text.tag_config("success", foreground=FG, font=(FONT_MONO[0], 9))
+        self._log_text.tag_config("accent", foreground=FG, font=(FONT_MONO[0], 9, "italic"))
 
         # Atajos de teclado
         self.bind("<Return>", lambda e: self._start_pipeline() if not self._running else None)
