@@ -1,0 +1,20 @@
+# VoxTranslate — Dependencias
+# Instalar con: pip install -r requirements.txt
+
+# ── Descarga de video y audio ─────────────────────────────────────────────────
+yt-dlp>=2024.1.0           # Descarga de audio/video desde 1000+ plataformas
+
+# ── Transcripción ─────────────────────────────────────────────────────────────
+faster-whisper>=1.0.0      # Whisper con CTranslate2 backend (4x más rápido que original)
+
+# ── Traducción ────────────────────────────────────────────────────────────────
+deep-translator>=1.11.0    # Wrapper de Google Translate sin API key
+
+# ── Generación de Voz (TTS) ───────────────────────────────────────────────────
+edge-tts>=7.0.0            # Generación de voz neural ultra-rápida y gratuita
+
+# ── Opcional: para mejora de velocidad de descarga ───────────────────────────
+# ffmpeg y ffprobe deben estar instalados en el sistema:
+# Windows: https://ffmpeg.org/download.html o: choco install ffmpeg
+# macOS:   brew install ffmpeg
+# Linux:   sudo apt install ffmpeg
